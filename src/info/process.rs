@@ -361,20 +361,19 @@ impl ProcessItem {
         );
         self.strings.insert(
             ProcessCategory::Priority,
-            self.priority
-                .map_or("N/A".to_string(), |x| {
-                    if x < -7 {
-                        fl!("very-high")
-                    } else if x < -2 {
-                        fl!("high")
-                    } else if x < 3 {
-                        fl!("normal")
-                    } else if x < 7 {
-                        fl!("low")
-                    } else {
-                        fl!("very-low")
-                    }
-                }),
+            self.priority.map_or("N/A".to_string(), |x| {
+                if x < -7 {
+                    fl!("very-high")
+                } else if x < -2 {
+                    fl!("high")
+                } else if x < 3 {
+                    fl!("normal")
+                } else if x < 7 {
+                    fl!("low")
+                } else {
+                    fl!("very-low")
+                }
+            }),
         );
     }
 
