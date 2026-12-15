@@ -4,7 +4,7 @@
 use clap_lex::RawArgs;
 use cosmic::{
     Application, ApplicationExt, Element,
-    app::{Core, Settings, Task, context_drawer},
+    app::{Core, Settings, Task},
     cosmic_config::{self, CosmicConfigEntry},
     cosmic_theme, executor,
     iced::{
@@ -1236,13 +1236,16 @@ impl Application for App {
         if self.dialog_opt.take().is_some() {
             return Task::none();
         }
-        if self.core.window.show_context {
+        if self.core.show_context() {
             return self.update(Message::ToggleContextPage(self.context_page));
         }
         if self.selected.take().is_some() {
             return Task::none();
         }
-        if matches!(self.nav_model.active_data::<NavPage>(), Some(NavPage::Applications)) {
+        if matches!(
+            self.nav_model.active_data::<NavPage>(),
+            Some(NavPage::Applications)
+        ) {
             if !self.app_search.0.is_empty() || self.app_search.1.is_some() {
                 return self.update(Message::AppSearch(String::new()));
             }
@@ -1460,10 +1463,10 @@ impl Application for App {
             }
             Message::ToggleContextPage(context_page) => {
                 if self.context_page == context_page {
-                    self.core.window.show_context = !self.core.window.show_context;
+                    self.core.toggle_show_context();
                 } else {
                     self.context_page = context_page;
-                    self.core.window.show_context = true;
+                    self.core.set_show_context(true);
                 }
             }
         }
@@ -1471,23 +1474,18 @@ impl Application for App {
         Task::none()
     }
 
-    fn context_drawer(&self) -> Option<context_drawer::ContextDrawer<'_, Message>> {
-        if !self.core.window.show_context {
-            return None;
-        }
-
-        Some(match self.context_page {
-            ContextPage::About => context_drawer::about(
-                &self.about,
-                |s| Message::LaunchUrl(s.to_string()),
+    fn context_drawer(&self) -> widget::ContextDrawer<'_, Message> {
+        match self.context_page {
+            ContextPage::About => widget::context_drawer(
+                widget::about(&self.about, |s| Message::LaunchUrl(s.to_string())),
                 Message::ToggleContextPage(ContextPage::About),
             ),
-            ContextPage::Settings => context_drawer::context_drawer(
+            ContextPage::Settings => widget::context_drawer(
                 self.settings(),
                 Message::ToggleContextPage(ContextPage::Settings),
             )
             .title(fl!("settings")),
-        })
+        }
     }
 
     fn dialog(&self) -> Option<Element<'_, Self::Message>> {
