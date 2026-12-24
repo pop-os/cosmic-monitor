@@ -1369,7 +1369,7 @@ impl Application for App {
                 self.graph_history.push_back(graph_item);
                 let now = Instant::now();
                 self.graph_history
-                    .retain(|x| now.saturating_duration_since(x.time) < Duration::from_secs(60));
+                    .retain(|x| now.saturating_duration_since(x.time) < Duration::from_secs(61));
             }
             Message::LaunchUrl(url) => {
                 if let Err(err) = open::that_detached(&url) {
